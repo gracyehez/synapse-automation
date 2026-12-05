@@ -1,0 +1,61 @@
+{
+  "name": "SYNAPSE - Error Test",
+  "nodes": [
+    {
+      "parameters": {
+        "errorMessage": "SYNAPSE controlled test: financial data unavailable."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "492d2bb1-34d7-4439-9aa7-f74bfaff4b51",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "path": "synapse-error-test",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "584abbe9-5219-490c-bd46-2d629ef21584",
+      "name": "Webhook",
+      "webhookId": "af55f3ff-d92f-4881-a3cb-f01dc616614e"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "rFYx3Ex1GLvmZzHl",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "897bfff5-490a-4a20-8518-a01398960fd5",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "JX3saBKdsvHFhy2T",
+  "tags": []
+}

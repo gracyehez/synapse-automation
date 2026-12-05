@@ -1,0 +1,350 @@
+{
+  "name": "SYNAPSE 03 - Intelligent Routing",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -160
+      ],
+      "id": "8892ab47-3969-4832-b921-bec5056d414d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"requests\": [\n    {\n      \"id\": \"REQ-001\",\n      \"subject\": \"Incorrect billing\",\n      \"category\": \"billing\",\n      \"severity\": \"medium\"\n    },\n    {\n      \"id\": \"REQ-002\",\n      \"subject\": \"Suspected account breach\",\n      \"category\": \"security\",\n      \"severity\": \"critical\"\n    },\n    {\n      \"id\": \"REQ-003\",\n      \"subject\": \"System failure\",\n      \"category\": \"technical\",\n      \"severity\": \"high\"\n    },\n    {\n      \"id\": \"REQ-004\",\n      \"subject\": \"Contract request\",\n      \"category\": \"legal\",\n      \"severity\": \"medium\"\n    },\n    {\n      \"id\": \"REQ-005\",\n      \"subject\": \"Data leak\",\n      \"category\": \"security\",\n      \"severity\": \"critical\"\n    },\n    {\n      \"id\": \"REQ-006\",\n      \"subject\": \"General inquiry\",\n      \"category\": \"unknown\",\n      \"severity\": \"low\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -256,
+        -144
+      ],
+      "id": "13bb2cac-fbd0-45d3-b74e-f31701e550ed",
+      "name": "Load Requests"
+    },
+    {
+      "parameters": {
+        "jsCode": "const requests = $input.first().json.requests;\n\nconst departments = {\n  billing: \"Finance\",\n  security: \"Security\",\n  technical: \"Technical Support\",\n  legal: \"Legal\"\n};\n\nconst priorities = {\n  critical: \"CRITICAL\",\n  high: \"HIGH\",\n  medium: \"NORMAL\",\n  low: \"NORMAL\"\n};\n\nreturn requests.map(request => {\n  const department =\n    departments[request.category] || \"Manual Review\";\n\n  const priority =\n    priorities[request.severity] || \"NORMAL\";\n\n  return {\n    json: {\n      ...request,\n      department: department,\n      priority: priority,\n      immediate_action: priority === \"CRITICAL\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        48
+      ],
+      "id": "1d67e9a3-af15-4397-8213-63539e9903a7",
+      "name": "Classify Requests"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.department }}",
+                    "rightValue": "Finance",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6499e290-0c36-4d7a-ae0d-bcd2abb70c2b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Finance"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "d71d7255-1381-44b8-bfea-069b6926bdda",
+                    "leftValue": "={{ $json.department }}",
+                    "rightValue": "Security",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Security"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "c34ecf19-1051-4f58-9dee-cfee9101cd4a",
+                    "leftValue": "={{ $json.department }}",
+                    "rightValue": "Technical Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Technical Support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "1c56fdb4-536f-402c-aa2f-98820a5efbcb",
+                    "leftValue": "={{ $json.department }}",
+                    "rightValue": "Legal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Legal"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a16b9621-deb7-4b5d-9e90-de0e63b9dac6",
+                    "leftValue": "={{ $json.department }}",
+                    "rightValue": "Manual Review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Manual Review"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -160,
+        48
+      ],
+      "id": "adff798e-a2ea-43ae-a54c-9083c6f0fa84",
+      "name": "Route by Department"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"assigned_team\": \"Finance\",\n  \"action\": \"Review billing\",\n  \"response_deadline_hours\": 24\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        64,
+        -144
+      ],
+      "id": "2aa43ab5-d103-43cf-9f3e-7221f34d7843",
+      "name": "\tFinance Assignment"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"assigned_team\": \"Security\",\n  \"action\": \"Investigate security incident\",\n  \"response_deadline_hours\": 1\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        352,
+        -128
+      ],
+      "id": "16ee61e0-6df6-4abe-a2b8-cbfc353c07d3",
+      "name": "Security Assignment"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"assigned_team\": \"Technical Support\",\n  \"action\": \"Investigate system failure\",\n  \"response_deadline_hours\": 4\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ],
+      "id": "7b836dcb-085a-41ef-8774-90f3c2467475",
+      "name": "Technical Support Assignment"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"assigned_team\": \"Legal\",\n  \"action\": \"Review contract request\",\n  \"response_deadline_hours\": 48\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        368,
+        112
+      ],
+      "id": "fe17d983-7d8c-469e-aa1b-2f9fe883457f",
+      "name": "Legal Assignment"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"assigned_team\": \"Manual Review\",\n  \"action\": \"Classify unidentified request\",\n  \"response_deadline_hours\": 24\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        64,
+        208
+      ],
+      "id": "273505d3-154c-41a1-820f-d767ca9ba56a",
+      "name": "Manual Review Assignment"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Load Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Requests": {
+      "main": [
+        [
+          {
+            "node": "Classify Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Requests": {
+      "main": [
+        [
+          {
+            "node": "Route by Department",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Department": {
+      "main": [
+        [
+          {
+            "node": "\tFinance Assignment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Security Assignment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technical Support Assignment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Legal Assignment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Manual Review Assignment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "61519320-4f1b-4b44-9db0-332ea88fbd13",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "IcIYUlMgSAm6btLR",
+  "tags": []
+}

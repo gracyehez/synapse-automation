@@ -1,0 +1,57 @@
+{
+  "name": "SYNAPSE 05 - Error Monitoring",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5030a3d1-f197-4397-a2f8-5df8f5e56bae",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst execution = data.execution || {};\nconst trigger = data.trigger || {};\nconst workflow = data.workflow || {};\nconst error = execution.error || trigger.error || {};\n\nreturn [{\n  json: {\n    incident_id: \"INC-\" + Date.now(),\n    detected_at: new Date().toISOString(),\n    workflow_id: workflow.id || \"Unknown\",\n    workflow_name: workflow.name || \"Unknown\",\n    execution_id: execution.id || null,\n    execution_url: execution.url || null,\n    failed_node: execution.lastNodeExecuted || \"Unknown\",\n    error_message: error.message || \"Unknown error\",\n    status: \"FAILED\",\n    priority: \"HIGH\",\n    assigned_team: \"Technical Support\",\n    action: \"Investigate and resolve failure\",\n    resolved: false\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d723018d-0be2-45ac-b7cd-a7f6b8ea6161",
+      "name": "Error Incident"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Error Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "rFYx3Ex1GLvmZzHl",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "4bcb7e29-f6e0-47f5-a8a2-dcb656e35021",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "rFYx3Ex1GLvmZzHl",
+  "tags": []
+}

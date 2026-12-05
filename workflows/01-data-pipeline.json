@@ -1,0 +1,174 @@
+{
+  "name": "SYNAPSE 01 - Data Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -128
+      ],
+      "id": "421df73f-e6a2-42e2-a568-11d3950b5e37",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"source\": \"SYNAPSE\",\n  \"dataset\": \"transactions\",\n  \"records\": [\n    {\n      \"id\": 1001,\n      \"customer\": \"Alpha Systems\",\n      \"amount\": 1500,\n      \"currency\": \"USD\",\n      \"status\": \"completed\"\n    },\n    {\n      \"id\": 1002,\n      \"customer\": \"Beta Technologies\",\n      \"amount\": 2800,\n      \"currency\": \"USD\",\n      \"status\": \"pending\"\n    },\n    {\n      \"id\": 1003,\n      \"customer\": \"\",\n      \"amount\": 900,\n      \"currency\": \"USD\",\n      \"status\": \"completed\"\n    },\n    {\n      \"id\": 1004,\n      \"customer\": \"Delta Analytics\",\n      \"amount\": -350,\n      \"currency\": \"USD\",\n      \"status\": \"completed\"\n    },\n    {\n      \"id\": 1005,\n      \"customer\": \"Omega Solutions\",\n      \"amount\": 4200,\n      \"currency\": \"EUR\",\n      \"status\": \"completed\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -272,
+        -128
+      ],
+      "id": "6c6b86ca-f5f4-49d3-afbe-4cb9f4d224cc",
+      "name": "\tLoad Transactions"
+    },
+    {
+      "parameters": {
+        "jsCode": "const records = $input.first().json.records;\n\nreturn records.map(record => {\n  const errors = [];\n\n  if (!record.customer || !record.customer.trim()) {\n    errors.push(\"Customer name is required\");\n  }\n\n  if (typeof record.amount !== \"number\" || record.amount <= 0) {\n    errors.push(\"Invalid transaction amount\");\n  }\n\n  return {\n    json: {\n      ...record,\n      valid: errors.length === 0,\n      errors: errors\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        -128
+      ],
+      "id": "537073ea-c24d-4525-a5ad-c3926a6f5bec",
+      "name": "Validate Transactions"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2f154af7-6c87-457b-a6f4-a8171b76b2a3",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        112,
+        -128
+      ],
+      "id": "a59e316f-52b3-432f-8753-7972a16538f6",
+      "name": "Check Validation"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"validation_status\": \"APPROVED\",\n  \"processed\": true\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        368,
+        -144
+      ],
+      "id": "2f7457ee-b1dd-4837-bca5-95b596a83a44",
+      "name": "Approved Transactions"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"validation_status\": \"REJECTED\",\n  \"processed\": false\n}\n",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        368,
+        64
+      ],
+      "id": "94a85469-b83b-427e-a10f-bff7e347f3d3",
+      "name": "\tRejected Transactions"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "\tLoad Transactions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "\tLoad Transactions": {
+      "main": [
+        [
+          {
+            "node": "Validate Transactions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Transactions": {
+      "main": [
+        [
+          {
+            "node": "Check Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Validation": {
+      "main": [
+        [
+          {
+            "node": "Approved Transactions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "\tRejected Transactions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "96bbb6fd-9120-46eb-a194-0c291f06ac2b",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "gNAJykpPQKHkSmeC",
+  "tags": []
+}

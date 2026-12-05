@@ -1,0 +1,173 @@
+{
+  "name": "SYNAPSE 02 - Compliance Monitor",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        -176
+      ],
+      "id": "40a6755b-ca50-45c3-9c66-87e5b6f1e259",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"suppliers\": [\n    {\n      \"id\": \"SUP-001\",\n      \"company\": \"GreenTech Industries\",\n      \"documentation_complete\": true,\n      \"environmental_license\": true,\n      \"risk_score\": 15\n    },\n    {\n      \"id\": \"SUP-002\",\n      \"company\": \"Global Materials\",\n      \"documentation_complete\": false,\n      \"environmental_license\": true,\n      \"risk_score\": 65\n    },\n    {\n      \"id\": \"SUP-003\",\n      \"company\": \"Eco Solutions\",\n      \"documentation_complete\": true,\n      \"environmental_license\": true,\n      \"risk_score\": 20\n    },\n    {\n      \"id\": \"SUP-004\",\n      \"company\": \"Industrial Resources\",\n      \"documentation_complete\": true,\n      \"environmental_license\": false,\n      \"risk_score\": 85\n    },\n    {\n      \"id\": \"SUP-005\",\n      \"company\": \"Future Logistics\",\n      \"documentation_complete\": true,\n      \"environmental_license\": true,\n      \"risk_score\": 45\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -368,
+        0
+      ],
+      "id": "ac2ac1a4-3bea-4aaa-86fa-9d09a1858c44",
+      "name": "Load Suppliers"
+    },
+    {
+      "parameters": {
+        "jsCode": "const suppliers = $input.first().json.suppliers;\n\nreturn suppliers.map(supplier => {\n  const issues = [];\n\n  if (supplier.documentation_complete !== true) {\n    issues.push(\"Incomplete documentation\");\n  }\n\n  if (supplier.environmental_license !== true) {\n    issues.push(\"Invalid environmental license\");\n  }\n\n  if (supplier.risk_score >= 50) {\n    issues.push(\"High risk score\");\n  }\n\n  return {\n    json: {\n      ...supplier,\n      compliant: issues.length === 0,\n      issues: issues,\n      compliance_status: issues.length === 0\n        ? \"APPROVED\"\n        : \"REVIEW REQUIRED\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "8aa71fae-b2b4-4aff-86a7-c2b1c021921d",
+      "name": "Evaluate Compliance"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "11e81bf8-b02d-4276-aa24-43832012ce93",
+              "leftValue": "={{ $json.compliant }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        80,
+        0
+      ],
+      "id": "e2e51bd2-24cb-48a1-9400-18c9ba1bf915",
+      "name": "Check Compliance"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"action\": \"AUTHORIZE SUPPLIER\",\n  \"contract_eligible\": true,\n  \"manual_review\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        304,
+        -96
+      ],
+      "id": "a1a16c8d-ffc0-40db-9169-497e47acaf14",
+      "name": "Approved Suppliers"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"action\": \"REQUEST COMPLIANCE REVIEW\",\n  \"contract_eligible\": false,\n  \"manual_review\": true,\n  \"assigned_department\": \"Compliance\"\n}\n",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        304,
+        96
+      ],
+      "id": "e5b52085-2391-456d-8e7e-c51a6e38c5d4",
+      "name": "Request Review"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Load Suppliers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Suppliers": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Compliance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Compliance": {
+      "main": [
+        [
+          {
+            "node": "Check Compliance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Compliance": {
+      "main": [
+        [
+          {
+            "node": "Approved Suppliers",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "066b2099-a72d-411a-9c7b-6f5d896c809d",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "F48P98b4S72PyN0j",
+  "tags": []
+}

@@ -1,0 +1,56 @@
+MONTHLY FINANCIAL REPORT
+================================
+
+Company: SYNAPSE Technologies
+Period: November 2026
+
+FINANCIAL SUMMARY
+--------------------------------
+Total revenue: $96,000.00
+Product costs: $34,050.00
+Operating expenses: $27,800.00
+Total expenses: $61,850.00
+Gross profit: $61,950.00
+Operating profit: $34,150.00
+Profit margin: 35.57%
+
+BEST PERFORMING PRODUCT
+--------------------------------
+Product: Automation Solutions
+Revenue: $22,750.00
+
+PRODUCT PERFORMANCE
+--------------------------------
+
+Product: Software License
+Revenue: $18,000.00
+Cost: $4,800.00
+Gross profit: $13,200.00
+
+
+Product: Cloud Services
+Revenue: $21,250.00
+Cost: $7,650.00
+Gross profit: $13,600.00
+
+
+Product: Technical Consulting
+Revenue: $20,000.00
+Cost: $8,800.00
+Gross profit: $11,200.00
+
+
+Product: Automation Solutions
+Revenue: $22,750.00
+Cost: $7,800.00
+Gross profit: $14,950.00
+
+
+Product: Data Analytics
+Revenue: $14,000.00
+Cost: $5,000.00
+Gross profit: $9,000.00
+
+
+================================
+Generated automatically by SYNAPSE

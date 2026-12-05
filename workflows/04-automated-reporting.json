@@ -1,0 +1,131 @@
+{
+  "name": "SYNAPSE 04 - Automated Reporting",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -32
+      ],
+      "id": "e56ad4bd-2a3f-4691-9d02-a8596bf16879",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"company\": \"SYNAPSE Technologies\",\n  \"period\": \"November 2026\",\n  \"currency\": \"USD\",\n  \"sales\": [\n    {\n      \"product\": \"Software License\",\n      \"quantity\": 120,\n      \"unit_price\": 150,\n      \"unit_cost\": 40\n    },\n    {\n      \"product\": \"Cloud Services\",\n      \"quantity\": 85,\n      \"unit_price\": 250,\n      \"unit_cost\": 90\n    },\n    {\n      \"product\": \"Technical Consulting\",\n      \"quantity\": 40,\n      \"unit_price\": 500,\n      \"unit_cost\": 220\n    },\n    {\n      \"product\": \"Automation Solutions\",\n      \"quantity\": 65,\n      \"unit_price\": 350,\n      \"unit_cost\": 120\n    },\n    {\n      \"product\": \"Data Analytics\",\n      \"quantity\": 50,\n      \"unit_price\": 280,\n      \"unit_cost\": 100\n    }\n  ],\n  \"operating_expenses\": {\n    \"salaries\": 18000,\n    \"infrastructure\": 4500,\n    \"marketing\": 3200,\n    \"administration\": 2100\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -432,
+        -32
+      ],
+      "id": "72dc80ae-9c8e-4660-9175-f5753eced3f6",
+      "name": "Load Financial Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst products = data.sales.map(product => {\n  const revenue = product.quantity * product.unit_price;\n  const cost = product.quantity * product.unit_cost;\n\n  return {\n    ...product,\n    revenue,\n    cost,\n    gross_profit: revenue - cost\n  };\n});\n\nconst totalRevenue = products.reduce(\n  (sum, product) => sum + product.revenue, 0\n);\n\nconst totalCost = products.reduce(\n  (sum, product) => sum + product.cost, 0\n);\n\nconst operatingExpenses = Object.values(\n  data.operating_expenses\n).reduce((sum, expense) => sum + expense, 0);\n\nconst totalExpenses = totalCost + operatingExpenses;\nconst grossProfit = totalRevenue - totalCost;\nconst operatingProfit = totalRevenue - totalExpenses;\n\nconst profitMargin = totalRevenue > 0\n  ? Number((operatingProfit / totalRevenue * 100).toFixed(2))\n  : 0;\n\nconst bestProduct = [...products].sort(\n  (a, b) => b.revenue - a.revenue\n)[0];\n\nreturn [\n  {\n    json: {\n      company: data.company,\n      period: data.period,\n      currency: data.currency,\n      total_revenue: totalRevenue,\n      total_product_cost: totalCost,\n      operating_expenses: operatingExpenses,\n      total_expenses: totalExpenses,\n      gross_profit: grossProfit,\n      operating_profit: operatingProfit,\n      profit_margin_percent: profitMargin,\n      best_selling_product: bestProduct.product,\n      best_product_revenue: bestProduct.revenue,\n      products: products\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        -32
+      ],
+      "id": "5111910d-f05c-4de6-9bfc-2aebcacdebbb",
+      "name": "Calculate Financial Metrics"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst money = value => new Intl.NumberFormat(\"en-US\", {\n  style: \"currency\",\n  currency: data.currency\n}).format(value);\n\nconst report = `\nMONTHLY FINANCIAL REPORT\n================================\n\nCompany: ${data.company}\nPeriod: ${data.period}\n\nFINANCIAL SUMMARY\n--------------------------------\nTotal revenue: ${money(data.total_revenue)}\nProduct costs: ${money(data.total_product_cost)}\nOperating expenses: ${money(data.operating_expenses)}\nTotal expenses: ${money(data.total_expenses)}\nGross profit: ${money(data.gross_profit)}\nOperating profit: ${money(data.operating_profit)}\nProfit margin: ${data.profit_margin_percent}%\n\nBEST PERFORMING PRODUCT\n--------------------------------\nProduct: ${data.best_selling_product}\nRevenue: ${money(data.best_product_revenue)}\n\nPRODUCT PERFORMANCE\n--------------------------------\n${data.products.map(product => `\nProduct: ${product.product}\nRevenue: ${money(product.revenue)}\nCost: ${money(product.cost)}\nGross profit: ${money(product.gross_profit)}\n`).join(\"\\n\")}\n\n================================\nGenerated automatically by SYNAPSE\n`;\n\nreturn [{\n  json: {\n    ...data,\n    report_title: \"Monthly Financial Report\",\n    generated_at: new Date().toISOString(),\n    report: report.trim()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        -32
+      ],
+      "id": "ea6cd524-9f2e-4789-9b1e-1dccfd07bdf3",
+      "name": "Generate Financial Report"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "report",
+        "options": {
+          "fileName": "synapse-financial-report.txt"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        -32
+      ],
+      "id": "fbb38a67-b72d-4acd-ac2e-e2eb9c7014c0",
+      "name": "Export Financial Report"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Load Financial Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Financial Data": {
+      "main": [
+        [
+          {
+            "node": "Calculate Financial Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Financial Metrics": {
+      "main": [
+        [
+          {
+            "node": "Generate Financial Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Financial Report": {
+      "main": [
+        [
+          {
+            "node": "Export Financial Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7ad662e0-218f-4a7e-a099-24b6e4b53c3a",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "696xTkkTeNuhBGCS",
+  "tags": []
+}
